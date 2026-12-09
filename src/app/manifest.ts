@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "TáBarato — Ofertas de Supermercado Perto de Você",
+    name: "TáBarato: Ofertas de Supermercado Perto de Você",
     short_name: "TáBarato",
     description:
       "Descubra e compartilhe promoções reais de supermercados encontradas por vizinhos perto de você.",

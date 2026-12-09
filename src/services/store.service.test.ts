@@ -10,7 +10,7 @@ import {
 describe("store.service", () => {
   describe("normalizeStoreName", () => {
     it("strips accents, punctuation, and common supermarket prefixes", () => {
-      expect(normalizeStoreName("Supermercado Dona de Casa — Jardim Botânico")).toBe(
+      expect(normalizeStoreName("Supermercado Dona de Casa - Jardim Botânico")).toBe(
         "dona casa jardim botanico"
       );
       expect(normalizeStoreName("Supermercado Big-Box")).toBe("big box");
@@ -29,7 +29,7 @@ describe("store.service", () => {
       expect(isSimilarStoreName("Big Box", "BigBox")).toBe(true);
       expect(isSimilarStoreName("Pão de Açúcar", "Pao de Acucar")).toBe(true);
       expect(
-        isSimilarStoreName("Big Box — Jardim Botânico", "Big Box")
+        isSimilarStoreName("Big Box - Jardim Botânico", "Big Box")
       ).toBe(true);
       expect(isSimilarStoreName("Carrefour", "Carrefur")).toBe(true);
     });
@@ -44,14 +44,14 @@ describe("store.service", () => {
     const stores = [
       {
         id: "1",
-        name: "Big Box — Jardim Botânico",
+        name: "Big Box - Jardim Botânico",
         normalizedName: "big box jardim botanico",
         latitude: -15.8697,
         longitude: -47.7967,
       },
       {
         id: "2",
-        name: "Big Box — Asa Norte",
+        name: "Big Box - Asa Norte",
         normalizedName: "big box asa norte",
         latitude: -15.768,
         longitude: -47.882,

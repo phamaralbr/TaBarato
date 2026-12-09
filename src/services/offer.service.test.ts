@@ -139,7 +139,7 @@ describe("offer.service", () => {
           price: 15.99,
         })
       ).toBe(
-        "Olha esse preço no Big Box: Café Pilão 500g por R$ 15,99 — vi no TáBarato!"
+        "Olha esse preço no Big Box: Café Pilão 500g por R$ 15,99 - vi no TáBarato!"
       );
     });
   });

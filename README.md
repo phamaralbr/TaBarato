@@ -1,6 +1,11 @@
 # TáBarato
 
-A mobile-first, collaborative local price radar where shoppers share real-time photos of supermarket deals nearby—zero operational cost and no login required.
+A mobile-first, collaborative local price radar where shoppers share real-time photos of supermarket deals nearby, with zero operational cost and no login required.
+
+<p align="center">
+  <img src="docs/screenshots/feed.jpg" alt="TáBarato Mobile Feed" width="260" />
+  <img src="docs/screenshots/offer-detail.jpg" alt="TáBarato Offer Detail" width="260" />
+</p>
 
 ## Features
 
@@ -43,7 +48,7 @@ A mobile-first, collaborative local price radar where shoppers share real-time p
 
 ## Scripts
 
-- `npm run dev` — Start development server
-- `npm run build` — Build for production
-- `npm run start` — Start production server
-- `npm test` — Run Vitest unit tests
+- `npm run dev`: Start development server
+- `npm run build`: Build for production
+- `npm run start`: Start production server
+- `npm test`: Run Vitest unit tests

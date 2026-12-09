@@ -159,7 +159,7 @@ export function buildWhatsAppShareText(offer: {
   productName: string;
   price: number;
 }): string {
-  return `Olha esse preço no ${offer.storeName}: ${offer.productName} por ${formatPriceBRL(offer.price)} — vi no TáBarato!`;
+  return `Olha esse preço no ${offer.storeName}: ${offer.productName} por ${formatPriceBRL(offer.price)} - vi no TáBarato!`;
 }
 
 /**

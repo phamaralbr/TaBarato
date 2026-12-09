@@ -17,7 +17,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "TáBarato — Ofertas de Supermercado Perto de Você",
+  title: "TáBarato: Ofertas de Supermercado Perto de Você",
   description:
     "Descubra e compartilhe promoções reais de supermercados encontradas por vizinhos perto de você no TáBarato.",
 };
