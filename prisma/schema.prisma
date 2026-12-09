@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Store {
+  id             String   @id @default(uuid())
+  name           String
+  normalizedName String
+  latitude       Float
+  longitude      Float
+  createdAt      DateTime @default(now())
+  offers         Offer[]
+}
+
+model Offer {
+  id                String             @id @default(uuid())
+  productName       String
+  price             Float
+  storeName         String
+  storeId           String?
+  store             Store?             @relation(fields: [storeId], references: [id])
+  imageUrl          String
+  latitude          Float
+  longitude         Float
+  upvotes           Int                @default(0)
+  downvotes         Int                @default(0)
+  expiredReports    Int                @default(0)
+  status            String             @default("ACTIVE")
+  createdAt         DateTime           @default(now())
+  votes             Vote[]
+  comments          Comment[]
+  expirationReports ExpirationReport[]
+}
+
+model Vote {
+  id       String @id @default(uuid())
+  offerId  String
+  deviceId String
+  type     String
+  offer    Offer  @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@unique([offerId, deviceId])
+}
+
+model ExpirationReport {
+  id        String   @id @default(uuid())
+  offerId   String
+  deviceId  String
+  createdAt DateTime @default(now())
+  offer     Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@unique([offerId, deviceId])
+}
+
+model Comment {
+  id         String   @id @default(uuid())
+  offerId    String
+  authorName String   @default("Anonymous Neighbor")
+  text       String
+  createdAt  DateTime @default(now())
+  offer      Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+}
