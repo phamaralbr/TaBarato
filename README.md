@@ -2,6 +2,8 @@
 
 A mobile-first, collaborative local price radar where shoppers share real-time photos of supermarket deals nearby, with zero operational cost and no login required.
 
+**Live Demo:** [https://phamaralbr.github.io/TaBarato/](https://phamaralbr.github.io/TaBarato/) (client-side demo using `localStorage`)
+
 <p align="center">
   <img src="docs/screenshots/feed.jpg" alt="TáBarato Mobile Feed" width="260" />
   <img src="docs/screenshots/offer-detail.jpg" alt="TáBarato Offer Detail" width="260" />
