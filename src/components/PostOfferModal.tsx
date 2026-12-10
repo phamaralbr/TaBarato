@@ -13,18 +13,16 @@ import {
   Store,
   X,
 } from "lucide-react";
+import {
+  createOfferApi,
+  createStoreApi,
+  DuplicateStoreError,
+  fetchStoresApi,
+  uploadImageApi,
+  type StoreOption,
+} from "@/lib/api-client";
 import { rankStoresByProximity } from "@/services/store.service";
 import type { UserLocation } from "@/types/offer";
-
-interface StoreOption {
-  id: string;
-  name: string;
-  normalizedName: string;
-  latitude: number;
-  longitude: number;
-  distanceKm: number | null;
-  formattedDistance: string | null;
-}
 
 interface PostOfferModalProps {
   isOpen: boolean;
@@ -76,10 +74,9 @@ export function PostOfferModal({
     const loadStores = async () => {
       setLoadingStores(true);
       try {
-        const res = await fetch(`/api/stores?lat=${lat}&lon=${lon}`);
-        const data = await res.json();
-        if (!cancelled && res.ok) {
-          setStores(data.stores ?? []);
+        const list = await fetchStoresApi(lat, lon);
+        if (!cancelled) {
+          setStores(list);
         }
       } finally {
         if (!cancelled) setLoadingStores(false);
@@ -133,36 +130,20 @@ export function PostOfferModal({
     setError(null);
     setCreatingStore(true);
     try {
-      const res = await fetch("/api/stores", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          latitude: Number(latitude),
-          longitude: Number(longitude),
-          force,
-        }),
+      const created = await createStoreApi({
+        name,
+        latitude: Number(latitude),
+        longitude: Number(longitude),
+        force,
       });
-      const data = await res.json();
-
-      if (res.status === 409 && Array.isArray(data.suggestions)) {
-        setDuplicateSuggestions(data.suggestions);
-        setPendingStoreName(name);
-        return;
-      }
-
-      if (!res.ok) {
-        throw new Error(data.error || "Não foi possível cadastrar o mercado.");
-      }
-
-      const created: StoreOption = {
-        ...data.store,
-        distanceKm: 0,
-        formattedDistance: "0.0 km",
-      };
       setStores((prev) => [created, ...prev]);
       handleSelectStore(created);
     } catch (err) {
+      if (err instanceof DuplicateStoreError) {
+        setDuplicateSuggestions(err.suggestions);
+        setPendingStoreName(name);
+        return;
+      }
       setError(
         err instanceof Error ? err.message : "Erro ao cadastrar mercado."
       );
@@ -188,39 +169,17 @@ export function PostOfferModal({
 
     setSubmitting(true);
     try {
-      const formData = new FormData();
-      formData.append("file", file);
+      const imageUrl = await uploadImageApi(file);
 
-      const uploadRes = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
+      await createOfferApi({
+        productName,
+        price: Number(price),
+        storeId: selectedStore.id,
+        storeName: selectedStore.name,
+        imageUrl,
+        latitude: Number(latitude),
+        longitude: Number(longitude),
       });
-      const uploadData = await uploadRes.json();
-
-      if (!uploadRes.ok) {
-        throw new Error(uploadData.error || "Falha ao enviar a imagem.");
-      }
-
-      const offerRes = await fetch("/api/offers", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          productName,
-          price: Number(price),
-          storeId: selectedStore.id,
-          storeName: selectedStore.name,
-          imageUrl: uploadData.imageUrl,
-          latitude: Number(latitude),
-          longitude: Number(longitude),
-        }),
-      });
-      const offerData = await offerRes.json();
-
-      if (!offerRes.ok) {
-        throw new Error(
-          offerData.error || "Não foi possível publicar a oferta."
-        );
-      }
 
       setProductName("");
       setPrice("");

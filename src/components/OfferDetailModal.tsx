@@ -13,6 +13,7 @@ import {
   Store,
   X,
 } from "lucide-react";
+import { createCommentApi, fetchOfferDetailApi } from "@/lib/api-client";
 import {
   buildWhatsAppShareText,
   formatPriceBRL,
@@ -55,13 +56,10 @@ export function OfferDetailModal({
     const loadDetail = async () => {
       setLoading(true);
       try {
-        const res = await fetch(
-          `/api/offers/${offer.id}?deviceId=${encodeURIComponent(deviceId)}`
-        );
-        const data = await res.json();
-        if (!cancelled && res.ok) {
+        const data = await fetchOfferDetailApi(offer.id, deviceId);
+        if (!cancelled) {
           setDetail({
-            ...data.offer,
+            ...data,
             formattedDistance: offer.formattedDistance,
           });
         }
@@ -84,15 +82,14 @@ export function OfferDetailModal({
   const fresh = !isExpired && isFreshOffer(current.createdAt);
 
   const refreshDetail = async () => {
-    const res = await fetch(
-      `/api/offers/${current.id}?deviceId=${encodeURIComponent(deviceId)}`
-    );
-    if (res.ok) {
-      const data = await res.json();
+    try {
+      const data = await fetchOfferDetailApi(current.id, deviceId);
       setDetail({
-        ...data.offer,
+        ...data,
         formattedDistance: offer.formattedDistance,
       });
+    } catch {
+      // ignore refresh error
     }
   };
 
@@ -139,24 +136,14 @@ export function OfferDetailModal({
 
     setSubmittingComment(true);
     try {
-      const res = await fetch(`/api/offers/${current.id}/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          authorName,
-          text: commentText,
-        }),
+      const comment = await createCommentApi(current.id, {
+        authorName,
+        text: commentText,
       });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Não foi possível publicar o comentário.");
-      }
 
       setCommentText("");
       setDetail((prev) =>
-        prev
-          ? { ...prev, comments: [data.comment, ...prev.comments] }
-          : prev
+        prev ? { ...prev, comments: [comment, ...prev.comments] } : prev
       );
       onCommentAdded();
     } catch (err) {

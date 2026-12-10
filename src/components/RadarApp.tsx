@@ -18,6 +18,12 @@ import {
   X,
 } from "lucide-react";
 import {
+  fetchOffersApi,
+  IS_DEMO_MODE,
+  reportOfferExpiredApi,
+  voteOfferApi,
+} from "@/lib/api-client";
+import {
   DEFAULT_RADIUS_KM,
   RADIUS_OPTIONS_KM,
   type RadiusOptionKm,
@@ -146,18 +152,13 @@ export function RadarApp() {
     setFeedError(null);
 
     try {
-      const params = new URLSearchParams({
-        lat: String(location.latitude),
-        lon: String(location.longitude),
-        radius: String(radiusKm),
+      const data = await fetchOffersApi({
+        latitude: location.latitude,
+        longitude: location.longitude,
+        radiusKm,
         deviceId,
       });
-      const res = await fetch(`/api/offers?${params.toString()}`);
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Falha ao carregar ofertas próximas.");
-      }
-      setOffers(data.offers);
+      setOffers(data);
     } catch (err) {
       setFeedError(
         err instanceof Error ? err.message : "Falha ao carregar ofertas."
@@ -206,25 +207,17 @@ export function RadarApp() {
 
     setVotingOfferId(offerId);
     try {
-      const res = await fetch(`/api/offers/${offerId}/vote`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deviceId, type }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Falha ao registrar voto.");
-      }
+      const result = await voteOfferApi(offerId, deviceId, type);
 
       setOffers((prev) =>
         prev.map((item) =>
           item.id === offerId
             ? {
                 ...item,
-                upvotes: data.offer.upvotes,
-                downvotes: data.offer.downvotes,
-                thermometerScore: data.offer.thermometerScore,
-                userVote: data.userVote,
+                upvotes: result.upvotes,
+                downvotes: result.downvotes,
+                thermometerScore: result.thermometerScore,
+                userVote: result.userVote,
               }
             : item
         )
@@ -240,24 +233,16 @@ export function RadarApp() {
   const handleReportExpired = async (offerId: string) => {
     if (!deviceId) return;
     try {
-      const res = await fetch(`/api/offers/${offerId}/report-expired`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ deviceId }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Falha ao reportar oferta esgotada.");
-      }
+      const result = await reportOfferExpiredApi(offerId, deviceId);
 
       setOffers((prev) =>
         prev.map((item) =>
           item.id === offerId
             ? {
                 ...item,
-                expiredReports: data.offer.expiredReports,
-                status: data.offer.status,
-                userReportedExpired: data.userReportedExpired,
+                expiredReports: result.expiredReports,
+                status: result.status,
+                userReportedExpired: result.userReportedExpired,
               }
             : item
         )
@@ -284,6 +269,11 @@ export function RadarApp() {
             <span className="font-heading text-[18px] font-extrabold tracking-[-0.02em] text-[#0F172A]">
               TáBarato
             </span>
+            {IS_DEMO_MODE && (
+              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-[#059669]">
+                Demo
+              </span>
+            )}
           </div>
 
           <button
